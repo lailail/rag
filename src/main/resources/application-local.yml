@@ -1,0 +1,26 @@
+spring:
+  config:
+    activate:
+      on-profile: local
+  datasource:
+    url: jdbc:mysql://localhost:${MYSQL_HOST_PORT:13306}/${MYSQL_DATABASE:rag}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false
+    username: ${MYSQL_USER:rag}
+    password: ${MYSQL_PASSWORD:change_me_app}
+    hikari:
+      initialization-fail-timeout: 0
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_HOST_PORT:6380}
+  elasticsearch:
+    uris: http://${ES_HOST:localhost}:${ES_HTTP_HOST_PORT:19200}
+  kafka:
+    bootstrap-servers: ${KAFKA_HOST:localhost}:${KAFKA_HOST_PORT:19092}
+
+rag:
+  storage:
+    minio:
+      endpoint: http://${MINIO_HOST:localhost}:${MINIO_API_HOST_PORT:19000}
+      access-key: ${MINIO_ROOT_USER:minioadmin}
+      secret-key: ${MINIO_ROOT_PASSWORD:change_me_minio}
+      bucket: ${RAG_MINIO_BUCKET:rag-docs}

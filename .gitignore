@@ -1,0 +1,56 @@
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+
+# Build outputs
+target/
+build/
+out/
+bin/
+dist/
+
+# Logs and temp files
+logs/
+*.log
+*.tmp
+*.temp
+*.pid
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.crt
+*.cer
+secrets/
+private/
+
+# Local runtime / infra data
+data/
+storage/
+tmp/
+cache/
+minio-data/
+es-data/
+mysql-data/
+redis-data/
+kafka-data/
+
+# Local test artifacts
+coverage/
+reports/
+screenshots/
+
+# Sensitive project docs
+AGENTS.md
+docs/spec/
+
