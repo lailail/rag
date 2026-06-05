@@ -1,0 +1,139 @@
+package com.xm.rag.upload.domain;
+
+import java.time.Instant;
+
+/**
+ * 上传会话领域对象。
+ */
+public record UploadSession(
+    String sessionId,
+    String tenantId,
+    String kbId,
+    String bucket,
+    String fileName,
+    String contentType,
+    long fileSize,
+    long partSize,
+    int partCount,
+    String finalObjectKey,
+    String tempObjectPrefix,
+    UploadSessionStatus status,
+    Instant expiresAt,
+    Instant createdAt,
+    Instant updatedAt
+) {
+
+    /**
+     * 创建新的上传会话。
+     *
+     * @param sessionId 会话 ID
+     * @param tenantId 租户 ID
+     * @param kbId 知识库 ID
+     * @param bucket 桶名
+     * @param fileName 文件名
+     * @param contentType 内容类型
+     * @param fileSize 文件大小
+     * @param partSize 分片大小
+     * @param partCount 分片数量
+     * @param now 当前时间
+     * @param sessionTtlMinutes 会话有效分钟数
+     * @return 新会话
+     */
+    public static UploadSession newSession(String sessionId,
+                                           String tenantId,
+                                           String kbId,
+                                           String bucket,
+                                           String fileName,
+                                           String contentType,
+                                           long fileSize,
+                                           long partSize,
+                                           int partCount,
+                                           Instant now,
+                                           long sessionTtlMinutes) {
+        String safeName = sanitizeFileName(fileName);
+        String basePath = "uploads/" + tenantId + "/" + kbId + "/" + sessionId;
+        return new UploadSession(
+            sessionId,
+            tenantId,
+            kbId,
+            bucket,
+            fileName,
+            contentType,
+            fileSize,
+            partSize,
+            partCount,
+            basePath + "/final/" + safeName,
+            basePath + "/parts",
+            UploadSessionStatus.INITIATED,
+            now.plusSeconds(sessionTtlMinutes * 60),
+            now,
+            now
+        );
+    }
+
+    /**
+     * 返回指定分片对应的临时对象键。
+     *
+     * @param partNumber 分片号
+     * @return 对象键
+     */
+    public String partObjectKey(int partNumber) {
+        return tempObjectPrefix + "/part-" + partNumber;
+    }
+
+    /**
+     * 标记会话进入上传中状态。
+     *
+     * @param now 当前时间
+     * @return 新会话
+     */
+    public UploadSession markUploading(Instant now) {
+        return new UploadSession(
+            sessionId,
+            tenantId,
+            kbId,
+            bucket,
+            fileName,
+            contentType,
+            fileSize,
+            partSize,
+            partCount,
+            finalObjectKey,
+            tempObjectPrefix,
+            UploadSessionStatus.UPLOADING,
+            expiresAt,
+            createdAt,
+            now
+        );
+    }
+
+    /**
+     * 标记会话已完成对象合并和任务创建。
+     *
+     * @param now 当前时间
+     * @return 新会话
+     */
+    public UploadSession markCompleted(Instant now) {
+        return new UploadSession(
+            sessionId,
+            tenantId,
+            kbId,
+            bucket,
+            fileName,
+            contentType,
+            fileSize,
+            partSize,
+            partCount,
+            finalObjectKey,
+            tempObjectPrefix,
+            UploadSessionStatus.COMPLETED,
+            expiresAt,
+            createdAt,
+            now
+        );
+    }
+
+    private static String sanitizeFileName(String fileName) {
+        return fileName.replaceAll("[^a-zA-Z0-9._-]", "_");
+    }
+}
