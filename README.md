@@ -38,6 +38,11 @@ docker compose --env-file .env.example up -d
 - MinIO Console: `19001`
 - Kafka: `19092`
 
+Phase 2 上传模块默认开启，也可以通过环境变量关闭：
+
+- `RAG_UPLOAD_ENABLED=true`
+- `test` profile 会自动关闭上传链路，避免在无 MySQL / MyBatis 上下文的测试里误装配上传 Bean
+
 ## 4. 启动应用
 
 ```powershell
@@ -61,20 +66,46 @@ GET http://localhost:8080/api/v1/system/info
 }
 ```
 
+Phase 2 上传接口草案：
+
+```text
+POST /api/v1/uploads/init
+POST /api/v1/uploads/{uploadSessionId}/parts/{partNumber}/complete
+POST /api/v1/uploads/{uploadSessionId}/complete
+```
+
+说明：
+
+- `init` 返回上传会话、分片数量和每个临时分片对象的预签名上传地址
+- `parts/{partNumber}/complete` 用于标记某个分片已上传完成，并更新 Redis bitmap
+- `complete` 会校验位图状态、触发 MinIO `composeObject` 生成最终对象、创建文档与索引任务骨架并发送 Kafka 事件
+
 ## 6. 当前骨架已接入的配置项
 
 - `spring.datasource.*`
 - `spring.data.redis.*`
 - `spring.elasticsearch.uris`
 - `spring.kafka.bootstrap-servers`
+- `rag.upload.*`
 - `rag.storage.minio.*`
 
 ## 7. 当前阶段说明
 
-当前代码只完成了基础工程骨架和配置接线，下面这些能力还没有进入实现阶段：
+当前代码已经完成：
 
-- 文档上传与断点续传
-- Kafka 索引任务编排
+- 基础工程骨架和中间件配置接线
+- MinIO 客户端装配
+- 最小系统信息接口
+
+当前正在推进的 Phase 2 能力：
+
+- 上传会话初始化
+- Redis bitmap 断点续传状态
+- 临时分片对象上传与最终对象合并
+- Kafka 上传完成事件骨架
+
+下面这些能力还没有进入实现阶段：
+
 - Tika / OCR 文档解析
 - 结构切块与语义切块
 - 混合检索、重排、上下文压缩

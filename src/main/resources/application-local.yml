@@ -18,9 +18,16 @@ spring:
     bootstrap-servers: ${KAFKA_HOST:localhost}:${KAFKA_HOST_PORT:19092}
 
 rag:
+  upload:
+    enabled: ${RAG_UPLOAD_ENABLED:true}
+    default-part-size-bytes: ${RAG_UPLOAD_DEFAULT_PART_SIZE_BYTES:5242880}
+    max-parts: ${RAG_UPLOAD_MAX_PARTS:1000}
+    session-ttl-minutes: ${RAG_UPLOAD_SESSION_TTL_MINUTES:120}
+    bucket: ${RAG_UPLOAD_BUCKET:rag-docs}
+    upload-completed-topic: ${RAG_UPLOAD_COMPLETED_TOPIC:rag.document.uploaded}
   storage:
     minio:
       endpoint: http://${MINIO_HOST:localhost}:${MINIO_API_HOST_PORT:19000}
       access-key: ${MINIO_ROOT_USER:minioadmin}
       secret-key: ${MINIO_ROOT_PASSWORD:change_me_minio}
-      bucket: ${RAG_MINIO_BUCKET:rag-docs}
+      bucket: ${RAG_MINIO_BUCKET:${RAG_UPLOAD_BUCKET:rag-docs}}

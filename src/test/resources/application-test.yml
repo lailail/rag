@@ -13,3 +13,7 @@ management:
       enabled: false
     diskspace:
       enabled: true
+
+rag:
+  upload:
+    enabled: false

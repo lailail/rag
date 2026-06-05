@@ -12,9 +12,16 @@ management:
       show-details: when_authorized
 
 rag:
+  upload:
+    enabled: ${RAG_UPLOAD_ENABLED:true}
+    default-part-size-bytes: ${RAG_UPLOAD_DEFAULT_PART_SIZE_BYTES:5242880}
+    max-parts: ${RAG_UPLOAD_MAX_PARTS:1000}
+    session-ttl-minutes: ${RAG_UPLOAD_SESSION_TTL_MINUTES:120}
+    bucket: ${RAG_UPLOAD_BUCKET:rag-docs}
+    upload-completed-topic: ${RAG_UPLOAD_COMPLETED_TOPIC:rag.document.uploaded}
   storage:
     minio:
       endpoint: ${RAG_MINIO_ENDPOINT:http://localhost:19000}
       access-key: ${RAG_MINIO_ACCESS_KEY:minioadmin}
       secret-key: ${RAG_MINIO_SECRET_KEY:change_me_minio}
-      bucket: ${RAG_MINIO_BUCKET:rag-docs}
+      bucket: ${RAG_MINIO_BUCKET:${RAG_UPLOAD_BUCKET:rag-docs}}
