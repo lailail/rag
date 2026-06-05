@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: rag
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: when_authorized
+
+rag:
+  storage:
+    minio:
+      endpoint: ${RAG_MINIO_ENDPOINT:http://localhost:19000}
+      access-key: ${RAG_MINIO_ACCESS_KEY:minioadmin}
+      secret-key: ${RAG_MINIO_SECRET_KEY:change_me_minio}
+      bucket: ${RAG_MINIO_BUCKET:rag-docs}
