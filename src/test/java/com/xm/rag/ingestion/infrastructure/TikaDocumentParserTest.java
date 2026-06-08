@@ -39,8 +39,8 @@ class TikaDocumentParserTest {
             () -> new ByteArrayInputStream("hello tika".getBytes(StandardCharsets.UTF_8))
         );
 
-        assertThat(parsedDocument.text()).contains("hello tika");
-        assertThat(parsedDocument.contentLength()).isGreaterThan(0);
-        assertThat(parsedDocument.metadata().get("Content-Type")).contains("text/plain");
+        assertThat(parsedDocument.getText()).contains("hello tika");
+        assertThat(parsedDocument.getContentLength()).isGreaterThan(0);
+        assertThat(parsedDocument.getMetadata().get("Content-Type")).contains("text/plain");
     }
 }

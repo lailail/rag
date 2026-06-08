@@ -3,11 +3,13 @@ package com.xm.rag.config;
 import java.time.Clock;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 /**
  * 系统级公共配置。
  */
 @Configuration
+@EnableScheduling
 public class SystemConfiguration {
 
     /**

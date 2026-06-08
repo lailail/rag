@@ -38,6 +38,7 @@ class UploadSessionApplicationServiceTest {
         UploadObjectStorage objectStorage = mock(UploadObjectStorage.class);
         DocumentTaskRepository documentTaskRepository = mock(DocumentTaskRepository.class);
         UploadEventPublisher eventPublisher = mock(UploadEventPublisher.class);
+        UploadSessionCleanupApplicationService cleanupApplicationService = mock(UploadSessionCleanupApplicationService.class);
         Clock clock = Clock.fixed(Instant.parse("2026-06-05T12:00:00Z"), ZoneOffset.UTC);
 
         when(objectStorage.preparePartUpload(any(UploadSession.class))).thenAnswer(invocation -> {
@@ -55,6 +56,7 @@ class UploadSessionApplicationServiceTest {
             objectStorage,
             documentTaskRepository,
             eventPublisher,
+            cleanupApplicationService,
             clock,
             new UploadProperties()
         );
@@ -70,11 +72,11 @@ class UploadSessionApplicationServiceTest {
 
         InitUploadSessionResult result = service.initUploadSession(command);
 
-        assertThat(result.partCount()).isEqualTo(3);
-        assertThat(result.parts()).hasSize(3);
-        assertThat(result.bucket()).isEqualTo("rag-docs");
+        assertThat(result.getPartCount()).isEqualTo(3);
+        assertThat(result.getParts()).hasSize(3);
+        assertThat(result.getBucket()).isEqualTo("rag-docs");
         verify(sessionRepository).save(any(UploadSession.class));
-        verify(progressStore).initialize(result.uploadSessionId(), 3);
+        verify(progressStore).initialize(result.getUploadSessionId(), 3);
         verify(objectStorage).preparePartUpload(any(UploadSession.class));
     }
 
@@ -88,6 +90,7 @@ class UploadSessionApplicationServiceTest {
         UploadObjectStorage objectStorage = mock(UploadObjectStorage.class);
         DocumentTaskRepository documentTaskRepository = mock(DocumentTaskRepository.class);
         UploadEventPublisher eventPublisher = mock(UploadEventPublisher.class);
+        UploadSessionCleanupApplicationService cleanupApplicationService = mock(UploadSessionCleanupApplicationService.class);
         Clock clock = Clock.fixed(Instant.parse("2026-06-05T12:00:00Z"), ZoneOffset.UTC);
 
         UploadProperties properties = new UploadProperties();
@@ -102,7 +105,7 @@ class UploadSessionApplicationServiceTest {
             5L * 1024 * 1024,
             3,
             clock.instant(),
-            properties.sessionTtlMinutes()
+            properties.getSessionTtlMinutes()
         );
 
         when(sessionRepository.findById("session-1")).thenReturn(Optional.of(session));
@@ -117,15 +120,17 @@ class UploadSessionApplicationServiceTest {
             objectStorage,
             documentTaskRepository,
             eventPublisher,
+            cleanupApplicationService,
             clock,
             properties
         );
 
         CompleteUploadResult result = service.completeUploadSession(new CompleteUploadCommand("session-1"));
 
-        assertThat(result.documentId()).isEqualTo("doc-1");
-        assertThat(result.indexTaskId()).isEqualTo("task-1");
+        assertThat(result.getDocumentId()).isEqualTo("doc-1");
+        assertThat(result.getIndexTaskId()).isEqualTo("task-1");
         verify(objectStorage).composeUploadedParts(session);
+        verify(cleanupApplicationService).cleanupTemporaryPartsSafely(any(UploadSession.class));
         verify(eventPublisher).publish(any(UploadCompletedEvent.class));
         verify(sessionRepository).update(any(UploadSession.class));
     }

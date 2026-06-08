@@ -3,19 +3,33 @@ package com.xm.rag.ingestion.application;
 import com.xm.rag.ingestion.domain.DocumentForParsing;
 import com.xm.rag.ingestion.domain.ParsedDocument;
 import java.time.Instant;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 
 /**
  * 解析结果持久化命令。
- *
- * @param indexTaskId 任务 ID
- * @param document 文档信息
- * @param parsedDocument 解析结果
- * @param now 当前时间
  */
-public record ParsePersistenceCommand(
-    String indexTaskId,
-    DocumentForParsing document,
-    ParsedDocument parsedDocument,
-    Instant now
-) {
+@Getter
+@AllArgsConstructor
+public class ParsePersistenceCommand {
+
+    /**
+     * 任务 ID。
+     */
+    private final String indexTaskId;
+
+    /**
+     * 文档信息。
+     */
+    private final DocumentForParsing document;
+
+    /**
+     * 解析结果。
+     */
+    private final ParsedDocument parsedDocument;
+
+    /**
+     * 当前时间。
+     */
+    private final Instant now;
 }

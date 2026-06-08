@@ -9,6 +9,7 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Supplier;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.tika.metadata.Metadata;
 import org.apache.tika.metadata.TikaCoreProperties;
 import org.apache.tika.parser.AutoDetectParser;
@@ -25,6 +26,7 @@ import org.xml.sax.ContentHandler;
 /**
  * 基于 Tika 的统一文档解析器。
  */
+@Slf4j
 @Component
 @ConditionalOnProperty(prefix = "rag.parse", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class TikaDocumentParser implements DocumentParser {
@@ -42,16 +44,36 @@ public class TikaDocumentParser implements DocumentParser {
 
     @Override
     public ParsedDocument parse(DocumentForParsing document, Supplier<InputStream> inputStreamSupplier) {
-        if (!properties.ocrEnabled()) {
+        log.info(
+            "开始执行文档解析 tenantId={} documentId={} fileName={} mimeType={} ocrEnabled={}",
+            document.getTenantId(),
+            document.getDocumentId(),
+            document.getFileName(),
+            document.getMimeType(),
+            properties.isOcrEnabled()
+        );
+        if (!properties.isOcrEnabled()) {
             return parseInternal(document, inputStreamSupplier, false);
         }
 
         try {
             return parseInternal(document, inputStreamSupplier, true);
         } catch (RuntimeException exception) {
-            if (!properties.fallbackToTextParseOnOcrFailure()) {
+            if (!properties.isFallbackToTextParseOnOcrFailure()) {
+                log.error(
+                    "OCR 解析失败且不允许回退 tenantId={} documentId={}",
+                    document.getTenantId(),
+                    document.getDocumentId(),
+                    exception
+                );
                 throw exception;
             }
+            log.warn(
+                "OCR 解析失败，准备回退到纯文本解析 tenantId={} documentId={}",
+                document.getTenantId(),
+                document.getDocumentId(),
+                exception
+            );
             return parseInternal(document, inputStreamSupplier, false);
         }
     }
@@ -62,12 +84,20 @@ public class TikaDocumentParser implements DocumentParser {
         try (InputStream inputStream = inputStreamSupplier.get()) {
             AutoDetectParser parser = new AutoDetectParser();
             Metadata metadata = buildMetadata(document);
-            ContentHandler contentHandler = new BodyContentHandler(properties.maxContentCharacters());
+            ContentHandler contentHandler = new BodyContentHandler(properties.getMaxContentCharacters());
             ParseContext parseContext = buildParseContext(ocrApplied);
 
             parser.parse(inputStream, contentHandler, metadata, parseContext);
 
             String text = contentHandler.toString().trim();
+            log.info(
+                "文档解析器执行完成 tenantId={} documentId={} parserName={} contentLength={} ocrApplied={}",
+                document.getTenantId(),
+                document.getDocumentId(),
+                resolveParserName(metadata, parser),
+                text.length(),
+                ocrApplied
+            );
             return new ParsedDocument(
                 text,
                 text.length(),
@@ -76,15 +106,23 @@ public class TikaDocumentParser implements DocumentParser {
                 toMetadataMap(metadata)
             );
         } catch (Exception exception) {
-            throw new IllegalStateException("Tika 解析文档失败: " + document.documentId(), exception);
+            log.error(
+                "Tika 解析文档失败 tenantId={} documentId={} fileName={} ocrApplied={}",
+                document.getTenantId(),
+                document.getDocumentId(),
+                document.getFileName(),
+                ocrApplied,
+                exception
+            );
+            throw new IllegalStateException("Tika 解析文档失败: " + document.getDocumentId(), exception);
         }
     }
 
     private Metadata buildMetadata(DocumentForParsing document) {
         Metadata metadata = new Metadata();
-        metadata.set(TikaCoreProperties.RESOURCE_NAME_KEY, document.fileName());
-        if (document.mimeType() != null && !document.mimeType().isBlank()) {
-            metadata.set(Metadata.CONTENT_TYPE, document.mimeType());
+        metadata.set(TikaCoreProperties.RESOURCE_NAME_KEY, document.getFileName());
+        if (document.getMimeType() != null && !document.getMimeType().isBlank()) {
+            metadata.set(Metadata.CONTENT_TYPE, document.getMimeType());
         }
         return metadata;
     }
@@ -99,13 +137,13 @@ public class TikaDocumentParser implements DocumentParser {
 
         if (ocrApplied) {
             TesseractOCRConfig ocrConfig = new TesseractOCRConfig();
-            ocrConfig.setLanguage(properties.tesseractLanguage());
+            ocrConfig.setLanguage(properties.getTesseractLanguage());
             parseContext.set(TesseractOCRConfig.class, ocrConfig);
 
             TesseractOCRParser ocrParser = new TesseractOCRParser();
-            ocrParser.setLanguage(properties.tesseractLanguage());
-            if (properties.tesseractPath() != null && !properties.tesseractPath().isBlank()) {
-                ocrParser.setTesseractPath(properties.tesseractPath());
+            ocrParser.setLanguage(properties.getTesseractLanguage());
+            if (properties.getTesseractPath() != null && !properties.getTesseractPath().isBlank()) {
+                ocrParser.setTesseractPath(properties.getTesseractPath());
             }
             parseContext.set(TesseractOCRParser.class, ocrParser);
         }
@@ -118,7 +156,7 @@ public class TikaDocumentParser implements DocumentParser {
             return PDFParserConfig.OCR_STRATEGY.NO_OCR;
         }
 
-        return switch (properties.pdfOcrStrategy().trim().toLowerCase()) {
+        return switch (properties.getPdfOcrStrategy().trim().toLowerCase()) {
             case "ocr_only" -> PDFParserConfig.OCR_STRATEGY.OCR_ONLY;
             case "auto" -> PDFParserConfig.OCR_STRATEGY.AUTO;
             default -> PDFParserConfig.OCR_STRATEGY.OCR_AND_TEXT_EXTRACTION;

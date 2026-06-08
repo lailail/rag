@@ -3,25 +3,50 @@ package com.xm.rag.upload.application;
 import com.xm.rag.upload.domain.PartUploadDescriptor;
 import java.time.Instant;
 import java.util.List;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 /**
  * 初始化上传会话返回结果。
- *
- * @param uploadSessionId 上传会话 ID
- * @param bucket 桶名
- * @param finalObjectKey 最终对象键
- * @param partSize 分片大小
- * @param partCount 分片数量
- * @param expiresAt 过期时间
- * @param parts 分片上传信息
  */
-public record InitUploadSessionResult(
-    String uploadSessionId,
-    String bucket,
-    String finalObjectKey,
-    long partSize,
-    int partCount,
-    Instant expiresAt,
-    List<PartUploadDescriptor> parts
-) {
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class InitUploadSessionResult {
+
+    /**
+     * 上传会话 ID。
+     */
+    private String uploadSessionId;
+
+    /**
+     * 桶名。
+     */
+    private String bucket;
+
+    /**
+     * 最终对象键。
+     */
+    private String finalObjectKey;
+
+    /**
+     * 分片大小。
+     */
+    private long partSize;
+
+    /**
+     * 分片数量。
+     */
+    private int partCount;
+
+    /**
+     * 过期时间。
+     */
+    private Instant expiresAt;
+
+    /**
+     * 分片上传信息。
+     */
+    private List<PartUploadDescriptor> parts;
 }

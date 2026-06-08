@@ -1,13 +1,22 @@
 package com.xm.rag.upload.domain;
 
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
 /**
  * 文档与索引任务 ID 对。
- *
- * @param documentId 文档 ID
- * @param indexTaskId 索引任务 ID
  */
-public record DocumentIndexTaskIds(
-    String documentId,
-    String indexTaskId
-) {
+@Getter
+@AllArgsConstructor
+public class DocumentIndexTaskIds {
+
+    /**
+     * 文档 ID。
+     */
+    private final String documentId;
+
+    /**
+     * 索引任务 ID。
+     */
+    private final String indexTaskId;
 }

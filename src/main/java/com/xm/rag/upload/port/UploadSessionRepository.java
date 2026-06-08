@@ -1,6 +1,8 @@
 package com.xm.rag.upload.port;
 
 import com.xm.rag.upload.domain.UploadSession;
+import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -29,4 +31,13 @@ public interface UploadSessionRepository {
      * @param session 会话对象
      */
     void update(UploadSession session);
+
+    /**
+     * 查询已经过期且仍需清理的上传会话。
+     *
+     * @param now 当前时间
+     * @param limit 批量数量
+     * @return 过期会话列表
+     */
+    List<UploadSession> findExpiredSessions(Instant now, int limit);
 }

@@ -1,10 +1,12 @@
 package com.xm.rag.upload.application;
 
+import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
  * 上传链路配置。
  */
+@Data
 @ConfigurationProperties(prefix = "rag.upload")
 public class UploadProperties {
 
@@ -38,51 +40,18 @@ public class UploadProperties {
      */
     private String uploadCompletedTopic = "rag.document.uploaded";
 
-    public boolean enabled() {
-        return enabled;
-    }
+    /**
+     * 是否启用过期上传会话清理任务。
+     */
+    private boolean cleanupEnabled = true;
 
-    public void setEnabled(boolean enabled) {
-        this.enabled = enabled;
-    }
+    /**
+     * 过期上传会话清理任务的批量大小。
+     */
+    private int cleanupBatchSize = 100;
 
-    public long defaultPartSizeBytes() {
-        return defaultPartSizeBytes;
-    }
-
-    public void setDefaultPartSizeBytes(long defaultPartSizeBytes) {
-        this.defaultPartSizeBytes = defaultPartSizeBytes;
-    }
-
-    public int maxParts() {
-        return maxParts;
-    }
-
-    public void setMaxParts(int maxParts) {
-        this.maxParts = maxParts;
-    }
-
-    public long sessionTtlMinutes() {
-        return sessionTtlMinutes;
-    }
-
-    public void setSessionTtlMinutes(long sessionTtlMinutes) {
-        this.sessionTtlMinutes = sessionTtlMinutes;
-    }
-
-    public String bucket() {
-        return bucket;
-    }
-
-    public void setBucket(String bucket) {
-        this.bucket = bucket;
-    }
-
-    public String uploadCompletedTopic() {
-        return uploadCompletedTopic;
-    }
-
-    public void setUploadCompletedTopic(String uploadCompletedTopic) {
-        this.uploadCompletedTopic = uploadCompletedTopic;
-    }
+    /**
+     * 过期上传会话清理任务的执行间隔秒数。
+     */
+    private long cleanupFixedDelaySeconds = 300;
 }
