@@ -42,11 +42,91 @@ CREATE TABLE IF NOT EXISTS index_task (
     task_type VARCHAR(32) NOT NULL,
     task_status VARCHAR(32) NOT NULL,
     retry_count INT NOT NULL DEFAULT 0,
+    failure_reason VARCHAR(512) NULL,
     trigger_source VARCHAR(64) NOT NULL,
+    next_retry_at DATETIME(6) NULL,
+    dead_lettered_at DATETIME(6) NULL,
     created_at DATETIME(6) NOT NULL,
+    updated_at DATETIME(6) NOT NULL,
     KEY idx_index_task_document_id (document_id),
-    KEY idx_index_task_tenant_kb_status (tenant_id, kb_id, task_status)
+    KEY idx_index_task_tenant_kb_status (tenant_id, kb_id, task_status),
+    KEY idx_index_task_next_retry_at (next_retry_at)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+
+SET @ddl = (
+    SELECT IF(
+        COUNT(*) = 0,
+        'ALTER TABLE index_task ADD COLUMN failure_reason VARCHAR(512) NULL AFTER retry_count',
+        'SELECT 1'
+    )
+    FROM information_schema.columns
+    WHERE table_schema = DATABASE()
+      AND table_name = 'index_task'
+      AND column_name = 'failure_reason'
+);
+PREPARE stmt FROM @ddl;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+SET @ddl = (
+    SELECT IF(
+        COUNT(*) = 0,
+        'ALTER TABLE index_task ADD COLUMN next_retry_at DATETIME(6) NULL AFTER trigger_source',
+        'SELECT 1'
+    )
+    FROM information_schema.columns
+    WHERE table_schema = DATABASE()
+      AND table_name = 'index_task'
+      AND column_name = 'next_retry_at'
+);
+PREPARE stmt FROM @ddl;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+SET @ddl = (
+    SELECT IF(
+        COUNT(*) = 0,
+        'ALTER TABLE index_task ADD COLUMN dead_lettered_at DATETIME(6) NULL AFTER next_retry_at',
+        'SELECT 1'
+    )
+    FROM information_schema.columns
+    WHERE table_schema = DATABASE()
+      AND table_name = 'index_task'
+      AND column_name = 'dead_lettered_at'
+);
+PREPARE stmt FROM @ddl;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+SET @ddl = (
+    SELECT IF(
+        COUNT(*) = 0,
+        'ALTER TABLE index_task ADD COLUMN updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) AFTER created_at',
+        'SELECT 1'
+    )
+    FROM information_schema.columns
+    WHERE table_schema = DATABASE()
+      AND table_name = 'index_task'
+      AND column_name = 'updated_at'
+);
+PREPARE stmt FROM @ddl;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+SET @ddl = (
+    SELECT IF(
+        COUNT(*) = 0,
+        'ALTER TABLE index_task ADD INDEX idx_index_task_next_retry_at (next_retry_at)',
+        'SELECT 1'
+    )
+    FROM information_schema.statistics
+    WHERE table_schema = DATABASE()
+      AND table_name = 'index_task'
+      AND index_name = 'idx_index_task_next_retry_at'
+);
+PREPARE stmt FROM @ddl;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
 
 CREATE TABLE IF NOT EXISTS document_parse_result (
     id VARCHAR(64) NOT NULL PRIMARY KEY,

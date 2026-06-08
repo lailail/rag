@@ -1,10 +1,12 @@
 package com.xm.rag.ingestion.application;
 
+import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
  * 文档解析链路配置。
  */
+@Data
 @ConfigurationProperties(prefix = "rag.parse")
 public class DocumentParseProperties {
 
@@ -48,67 +50,28 @@ public class DocumentParseProperties {
      */
     private String pdfOcrStrategy = "ocr_and_text";
 
-    public boolean enabled() {
-        return enabled;
-    }
+    /**
+     * 解析失败后允许的最大尝试次数，达到后进入死信状态。
+     */
+    private int maxRetryCount = 3;
 
-    public void setEnabled(boolean enabled) {
-        this.enabled = enabled;
-    }
+    /**
+     * 解析失败后下次重试的退避秒数。
+     */
+    private long retryBackoffSeconds = 300;
 
-    public String consumerGroup() {
-        return consumerGroup;
-    }
+    /**
+     * 是否启用解析失败任务的自动重试调度。
+     */
+    private boolean retrySchedulerEnabled = true;
 
-    public void setConsumerGroup(String consumerGroup) {
-        this.consumerGroup = consumerGroup;
-    }
+    /**
+     * 解析失败任务重试调度的批量大小。
+     */
+    private int retryBatchSize = 100;
 
-    public int maxContentCharacters() {
-        return maxContentCharacters;
-    }
-
-    public void setMaxContentCharacters(int maxContentCharacters) {
-        this.maxContentCharacters = maxContentCharacters;
-    }
-
-    public boolean ocrEnabled() {
-        return ocrEnabled;
-    }
-
-    public void setOcrEnabled(boolean ocrEnabled) {
-        this.ocrEnabled = ocrEnabled;
-    }
-
-    public boolean fallbackToTextParseOnOcrFailure() {
-        return fallbackToTextParseOnOcrFailure;
-    }
-
-    public void setFallbackToTextParseOnOcrFailure(boolean fallbackToTextParseOnOcrFailure) {
-        this.fallbackToTextParseOnOcrFailure = fallbackToTextParseOnOcrFailure;
-    }
-
-    public String tesseractPath() {
-        return tesseractPath;
-    }
-
-    public void setTesseractPath(String tesseractPath) {
-        this.tesseractPath = tesseractPath;
-    }
-
-    public String tesseractLanguage() {
-        return tesseractLanguage;
-    }
-
-    public void setTesseractLanguage(String tesseractLanguage) {
-        this.tesseractLanguage = tesseractLanguage;
-    }
-
-    public String pdfOcrStrategy() {
-        return pdfOcrStrategy;
-    }
-
-    public void setPdfOcrStrategy(String pdfOcrStrategy) {
-        this.pdfOcrStrategy = pdfOcrStrategy;
-    }
+    /**
+     * 解析失败任务重试调度的执行间隔秒数。
+     */
+    private long retrySchedulerFixedDelaySeconds = 60;
 }

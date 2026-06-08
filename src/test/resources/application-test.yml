@@ -19,3 +19,5 @@ rag:
     enabled: false
   parse:
     enabled: false
+  chunk:
+    enabled: false

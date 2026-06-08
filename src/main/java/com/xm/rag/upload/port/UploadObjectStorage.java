@@ -23,4 +23,11 @@ public interface UploadObjectStorage {
      * @param session 上传会话
      */
     void composeUploadedParts(UploadSession session);
+
+    /**
+     * 清理上传会话对应的临时分片对象。
+     *
+     * @param session 上传会话
+     */
+    void cleanupTemporaryParts(UploadSession session);
 }

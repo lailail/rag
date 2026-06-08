@@ -1,17 +1,34 @@
 package com.xm.rag.upload.application;
 
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
 /**
  * 完成上传返回结果。
- *
- * @param uploadSessionId 上传会话 ID
- * @param documentId 文档 ID
- * @param indexTaskId 索引任务 ID
- * @param finalObjectKey 最终对象键
  */
-public record CompleteUploadResult(
-    String uploadSessionId,
-    String documentId,
-    String indexTaskId,
-    String finalObjectKey
-) {
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class CompleteUploadResult {
+
+    /**
+     * 上传会话 ID。
+     */
+    private String uploadSessionId;
+
+    /**
+     * 文档 ID。
+     */
+    private String documentId;
+
+    /**
+     * 索引任务 ID。
+     */
+    private String indexTaskId;
+
+    /**
+     * 最终对象键。
+     */
+    private String finalObjectKey;
 }

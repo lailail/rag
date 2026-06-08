@@ -8,6 +8,7 @@ import com.xm.rag.upload.application.MarkUploadPartCompletedCommand;
 import com.xm.rag.upload.application.MarkUploadPartCompletedResult;
 import com.xm.rag.upload.application.UploadSessionApplicationService;
 import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 /**
  * 上传接口控制器。
  */
+@Slf4j
 @RestController
 @RequestMapping("/api/v1/uploads")
 @ConditionalOnProperty(prefix = "rag.upload", name = "enabled", havingValue = "true", matchIfMissing = true)
@@ -42,13 +44,20 @@ public class UploadController {
      */
     @PostMapping("/init")
     public InitUploadSessionResult initUploadSession(@Valid @RequestBody InitUploadSessionRequest request) {
+        log.info(
+            "收到初始化上传请求 tenantId={} kbId={} fileName={} fileSize={}",
+            request.getTenantId(),
+            request.getKbId(),
+            request.getFileName(),
+            request.getFileSize()
+        );
         return uploadSessionApplicationService.initUploadSession(new InitUploadSessionCommand(
-            request.tenantId(),
-            request.kbId(),
-            request.fileName(),
-            request.contentType(),
-            request.fileSize(),
-            request.requestedPartSize()
+            request.getTenantId(),
+            request.getKbId(),
+            request.getFileName(),
+            request.getContentType(),
+            request.getFileSize(),
+            request.getRequestedPartSize()
         ));
     }
 
@@ -64,8 +73,14 @@ public class UploadController {
     public MarkUploadPartCompletedResult markPartCompleted(@PathVariable String uploadSessionId,
                                                            @PathVariable int partNumber,
                                                            @Valid @RequestBody MarkUploadPartCompletedRequest request) {
+        log.info(
+            "收到分片完成请求 sessionId={} partNumber={} etag={}",
+            uploadSessionId,
+            partNumber,
+            request.getEtag()
+        );
         return uploadSessionApplicationService.markPartCompleted(
-            new MarkUploadPartCompletedCommand(uploadSessionId, partNumber, request.etag())
+            new MarkUploadPartCompletedCommand(uploadSessionId, partNumber, request.getEtag())
         );
     }
 
@@ -77,6 +92,7 @@ public class UploadController {
      */
     @PostMapping("/{uploadSessionId}/complete")
     public CompleteUploadResult completeUpload(@PathVariable String uploadSessionId) {
+        log.info("收到完成上传请求 sessionId={}", uploadSessionId);
         return uploadSessionApplicationService.completeUploadSession(new CompleteUploadCommand(uploadSessionId));
     }
 }

@@ -53,7 +53,7 @@ class MinioUploadObjectStorageTest {
         List<PartUploadDescriptor> descriptors = storage.preparePartUpload(session);
 
         assertThat(descriptors).hasSize(3);
-        assertThat(descriptors.get(0).uploadUrl()).isEqualTo("https://minio.local/upload");
+        assertThat(descriptors.get(0).getUploadUrl()).isEqualTo("https://minio.local/upload");
         verify(minioClient).bucketExists(any());
         verify(minioClient, times(3)).getPresignedObjectUrl(any());
     }
@@ -91,5 +91,39 @@ class MinioUploadObjectStorageTest {
         storage.composeUploadedParts(session);
 
         verify(minioClient).composeObject(any());
+    }
+
+    /**
+     * 验证会删除会话对应的临时分片对象。
+     */
+    @Test
+    void shouldCleanupTemporaryPartObjects() throws Exception {
+        MinioClient minioClient = mock(MinioClient.class);
+        MinioProperties properties = new MinioProperties();
+        properties.setEndpoint("http://localhost:19000");
+        properties.setAccessKey("minioadmin");
+        properties.setSecretKey("change_me_minio");
+        properties.setBucket("rag-docs");
+
+        when(minioClient.bucketExists(any())).thenReturn(true);
+
+        MinioUploadObjectStorage storage = new MinioUploadObjectStorage(minioClient, properties);
+        UploadSession session = UploadSession.newSession(
+            "session-1",
+            "tenant-a",
+            "kb-a",
+            "rag-docs",
+            "example.pdf",
+            "application/pdf",
+            11L * 1024 * 1024,
+            5L * 1024 * 1024,
+            3,
+            Instant.parse("2026-06-05T12:00:00Z"),
+            120
+        );
+
+        storage.cleanupTemporaryParts(session);
+
+        verify(minioClient, times(3)).removeObject(any());
     }
 }

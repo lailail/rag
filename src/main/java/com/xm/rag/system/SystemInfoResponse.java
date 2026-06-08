@@ -1,10 +1,24 @@
 package com.xm.rag.system;
 
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
 /**
  * 系统信息返回体。
- *
- * @param name 应用名称
- * @param profile 当前生效环境
  */
-public record SystemInfoResponse(String name, String profile) {
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class SystemInfoResponse {
+
+    /**
+     * 应用名称。
+     */
+    private String name;
+
+    /**
+     * 当前生效环境。
+     */
+    private String profile;
 }
