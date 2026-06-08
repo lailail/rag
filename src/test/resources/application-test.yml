@@ -17,3 +17,5 @@ management:
 rag:
   upload:
     enabled: false
+  parse:
+    enabled: false

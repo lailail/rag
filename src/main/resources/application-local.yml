@@ -2,8 +2,11 @@ spring:
   config:
     activate:
       on-profile: local
+  sql:
+    init:
+      mode: always
   datasource:
-    url: jdbc:mysql://localhost:${MYSQL_HOST_PORT:13306}/${MYSQL_DATABASE:rag}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false
+    url: jdbc:mysql://localhost:${MYSQL_HOST_PORT:13306}/${MYSQL_DATABASE:rag}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
     username: ${MYSQL_USER:rag}
     password: ${MYSQL_PASSWORD:change_me_app}
     hikari:
@@ -11,11 +14,14 @@ spring:
   data:
     redis:
       host: ${REDIS_HOST:localhost}
-      port: ${REDIS_HOST_PORT:6380}
+      port: ${REDIS_HOST_PORT:6381}
   elasticsearch:
     uris: http://${ES_HOST:localhost}:${ES_HTTP_HOST_PORT:19200}
   kafka:
     bootstrap-servers: ${KAFKA_HOST:localhost}:${KAFKA_HOST_PORT:19092}
+    consumer:
+      properties:
+        spring.json.value.default.type: com.xm.rag.upload.domain.UploadCompletedEvent
 
 rag:
   upload:
@@ -25,6 +31,15 @@ rag:
     session-ttl-minutes: ${RAG_UPLOAD_SESSION_TTL_MINUTES:120}
     bucket: ${RAG_UPLOAD_BUCKET:rag-docs}
     upload-completed-topic: ${RAG_UPLOAD_COMPLETED_TOPIC:rag.document.uploaded}
+  parse:
+    enabled: ${RAG_PARSE_ENABLED:true}
+    consumer-group: ${RAG_PARSE_CONSUMER_GROUP:rag-parse-worker}
+    max-content-characters: ${RAG_PARSE_MAX_CONTENT_CHARACTERS:1000000}
+    ocr-enabled: ${RAG_PARSE_OCR_ENABLED:true}
+    fallback-to-text-parse-on-ocr-failure: ${RAG_PARSE_FALLBACK_TO_TEXT_PARSE_ON_OCR_FAILURE:true}
+    tesseract-path: ${RAG_PARSE_TESSERACT_PATH:}
+    tesseract-language: ${RAG_PARSE_TESSERACT_LANGUAGE:eng+chi_sim}
+    pdf-ocr-strategy: ${RAG_PARSE_PDF_OCR_STRATEGY:ocr_and_text}
   storage:
     minio:
       endpoint: http://${MINIO_HOST:localhost}:${MINIO_API_HOST_PORT:19000}

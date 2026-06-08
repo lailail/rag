@@ -1,6 +1,20 @@
 spring:
   application:
     name: rag
+  sql:
+    init:
+      mode: ${SPRING_SQL_INIT_MODE:never}
+      schema-locations: classpath:db/schema/mysql/V1__phase2_schema.sql
+  kafka:
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    consumer:
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: com.xm.rag.upload.domain
+        spring.json.value.default.type: com.xm.rag.upload.domain.UploadCompletedEvent
 
 management:
   endpoints:
@@ -19,6 +33,15 @@ rag:
     session-ttl-minutes: ${RAG_UPLOAD_SESSION_TTL_MINUTES:120}
     bucket: ${RAG_UPLOAD_BUCKET:rag-docs}
     upload-completed-topic: ${RAG_UPLOAD_COMPLETED_TOPIC:rag.document.uploaded}
+  parse:
+    enabled: ${RAG_PARSE_ENABLED:true}
+    consumer-group: ${RAG_PARSE_CONSUMER_GROUP:rag-parse-worker}
+    max-content-characters: ${RAG_PARSE_MAX_CONTENT_CHARACTERS:1000000}
+    ocr-enabled: ${RAG_PARSE_OCR_ENABLED:true}
+    fallback-to-text-parse-on-ocr-failure: ${RAG_PARSE_FALLBACK_TO_TEXT_PARSE_ON_OCR_FAILURE:true}
+    tesseract-path: ${RAG_PARSE_TESSERACT_PATH:}
+    tesseract-language: ${RAG_PARSE_TESSERACT_LANGUAGE:eng+chi_sim}
+    pdf-ocr-strategy: ${RAG_PARSE_PDF_OCR_STRATEGY:ocr_and_text}
   storage:
     minio:
       endpoint: ${RAG_MINIO_ENDPOINT:http://localhost:19000}
