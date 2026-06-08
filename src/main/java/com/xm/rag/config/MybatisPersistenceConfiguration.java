@@ -10,6 +10,6 @@ import org.springframework.context.annotation.Configuration;
  */
 @Configuration
 @ConditionalOnBean(DataSource.class)
-@MapperScan("com.xm.rag.upload.persistence.mapper")
+@MapperScan("com.xm.rag")
 public class MybatisPersistenceConfiguration {
 }
