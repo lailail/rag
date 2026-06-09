@@ -13,14 +13,14 @@
 ### Task 1: Update spec docs to reflect the Phase 2 execution approach
 
 **Files:**
-- Modify: `docs/spec/plan.md`
-- Modify: `docs/spec/ingestion-pipeline.md`
-- Modify: `docs/spec/known-issues.md`
+- Modify: `docs/spec/00-总览与治理/开发计划.md`
+- Modify: `docs/spec/02-核心链路设计/文档接入链路.md`
+- Modify: `docs/spec/00-总览与治理/已知问题.md`
 - Modify: `README.md`
 
 - [ ] **Step 1: Document the current phase and upload approach**
 - [ ] **Step 2: Record that V1 Phase 2 uses temporary-part-object uploads plus compose**
-- [ ] **Step 3: Register any deliberate gaps in `known-issues.md`**
+- [ ] **Step 3: Register any deliberate gaps in `已知问题.md`**
 
 ### Task 2: Add upload domain and persistence skeleton
 

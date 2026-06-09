@@ -250,7 +250,7 @@ public class MybatisDocumentParsingRepository implements DocumentParsingReposito
         chunkTask.setTenantId(document.getTenantId());
         chunkTask.setKbId(document.getKbId());
         chunkTask.setDocumentId(document.getDocumentId());
-        chunkTask.setTaskType("chunk");
+        chunkTask.setTaskType(IndexTaskEntity.TASK_TYPE_CHUNK);
         chunkTask.setTaskStatus("pending");
         chunkTask.setRetryCount(0);
         chunkTask.setTriggerSource("parse_succeeded");
