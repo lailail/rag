@@ -144,3 +144,55 @@ CREATE TABLE IF NOT EXISTS document_parse_result (
     KEY idx_parse_result_document_id (document_id),
     KEY idx_parse_result_tenant_kb_created_at (tenant_id, kb_id, created_at)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS chunk_meta (
+    id VARCHAR(64) NOT NULL PRIMARY KEY,
+    tenant_id VARCHAR(64) NOT NULL,
+    kb_id VARCHAR(64) NOT NULL,
+    document_id VARCHAR(64) NOT NULL,
+    parent_chunk_id VARCHAR(64) NULL,
+    chunk_type VARCHAR(32) NOT NULL,
+    chunk_order INT NOT NULL,
+    section_path VARCHAR(1024) NULL,
+    page_start INT NULL,
+    page_end INT NULL,
+    content_text LONGTEXT NOT NULL,
+    content_length INT NOT NULL,
+    token_count INT NOT NULL,
+    chunk_strategy_version VARCHAR(64) NOT NULL,
+    created_at DATETIME(6) NOT NULL,
+    updated_at DATETIME(6) NOT NULL,
+    KEY idx_chunk_meta_document_order (document_id, chunk_order),
+    KEY idx_chunk_meta_tenant_kb_document (tenant_id, kb_id, document_id)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS chunk_vector_index (
+    id VARCHAR(64) NOT NULL PRIMARY KEY,
+    tenant_id VARCHAR(64) NOT NULL,
+    kb_id VARCHAR(64) NOT NULL,
+    document_id VARCHAR(64) NOT NULL,
+    chunk_id VARCHAR(64) NOT NULL,
+    embedding_model VARCHAR(128) NOT NULL,
+    embedding_version VARCHAR(64) NOT NULL,
+    vector_dimension INT NOT NULL,
+    index_version VARCHAR(64) NOT NULL,
+    created_at DATETIME(6) NOT NULL,
+    updated_at DATETIME(6) NOT NULL,
+    KEY idx_chunk_vector_index_chunk_id (chunk_id),
+    KEY idx_chunk_vector_index_document_id (document_id)
+) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+
+SET @ddl = (
+    SELECT IF(
+        COUNT(*) = 0,
+        'ALTER TABLE index_task ADD INDEX idx_index_task_type_status_retry_at (task_type, task_status, next_retry_at)',
+        'SELECT 1'
+    )
+    FROM information_schema.statistics
+    WHERE table_schema = DATABASE()
+      AND table_name = 'index_task'
+      AND index_name = 'idx_index_task_type_status_retry_at'
+);
+PREPARE stmt FROM @ddl;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;

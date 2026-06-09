@@ -51,7 +51,33 @@ rag:
   chunk:
     enabled: ${RAG_CHUNK_ENABLED:true}
     document-parsed-topic: ${RAG_CHUNK_DOCUMENT_PARSED_TOPIC:rag.document.parsed}
+    chunked-document-topic: ${RAG_CHUNK_CHUNKED_DOCUMENT_TOPIC:rag.document.chunked}
     consumer-group: ${RAG_CHUNK_CONSUMER_GROUP:rag-chunk-worker}
+    parent-chunk-max-characters: ${RAG_CHUNK_PARENT_MAX_CHARACTERS:1500}
+    child-chunk-max-characters: ${RAG_CHUNK_CHILD_MAX_CHARACTERS:500}
+    child-chunk-overlap-characters: ${RAG_CHUNK_CHILD_OVERLAP_CHARACTERS:100}
+    strategy-version: ${RAG_CHUNK_STRATEGY_VERSION:chunk-v1}
+  embedding:
+    enabled: ${RAG_EMBEDDING_ENABLED:true}
+    provider: ${RAG_EMBEDDING_PROVIDER:dashscope}
+    model: ${RAG_EMBEDDING_MODEL:text-embedding-v4}
+    base-url: ${RAG_EMBEDDING_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode/v1}
+    api-key: ${RAG_EMBEDDING_API_KEY:}
+    dimensions: ${RAG_EMBEDDING_DIMENSIONS:1024}
+    batch-size: ${RAG_EMBEDDING_BATCH_SIZE:10}
+    timeout-seconds: ${RAG_EMBEDDING_TIMEOUT_SECONDS:30}
+    max-retry-count: ${RAG_EMBEDDING_MAX_RETRY_COUNT:2}
+    retry-backoff-millis: ${RAG_EMBEDDING_RETRY_BACKOFF_MILLIS:500}
+    embedding-version: ${RAG_EMBEDDING_VERSION:embedding-v1}
+    chunked-document-topic: ${RAG_EMBEDDING_CHUNKED_DOCUMENT_TOPIC:rag.document.chunked}
+    chunk-embedded-topic: ${RAG_EMBEDDING_CHUNK_EMBEDDED_TOPIC:rag.document.embedded}
+    consumer-group: ${RAG_EMBEDDING_CONSUMER_GROUP:rag-embedding-worker}
+  index:
+    enabled: ${RAG_INDEX_ENABLED:true}
+    chunk-embedded-topic: ${RAG_INDEX_CHUNK_EMBEDDED_TOPIC:rag.document.embedded}
+    consumer-group: ${RAG_INDEX_CONSUMER_GROUP:rag-index-worker}
+    chunk-index-name: ${RAG_INDEX_CHUNK_INDEX_NAME:rag-chunk-index}
+    index-version: ${RAG_INDEX_VERSION:index-v1}
   storage:
     minio:
       endpoint: http://${MINIO_HOST:localhost}:${MINIO_API_HOST_PORT:19000}
