@@ -2,34 +2,30 @@
 
 ## 1. 项目说明
 
-这是一个面向企业知识库场景的 RAG 项目骨架，当前已经完成上传、解析、切块、向量化、Elasticsearch 索引写入、混合检索、重排、上下文压缩、多轮会话问答、引用返回，以及单文档重建入口的最小闭环。
+这是一个面向租户隔离场景的企业级 RAG 工程骨架，当前已经覆盖以下主链路能力：
 
-当前已落地能力：
-
-- Spring Boot 工程骨架
-- MySQL / Redis / Elasticsearch / Kafka / MinIO 本地接线
-- 分片上传、断点续传、对象合并
-- 上传完成后的临时对象清理
-- Kafka 上传完成事件
-- Tika / Tesseract 统一解析入口与解析结果落库
-- 结构优先切块第一版
-- 阿里 `text-embedding-v4` 向量化接入
-- `rag.document.embedded -> Elasticsearch` 索引写入
-- Query Rewrite、混合检索、RRF 融合、候选整形、上下文压缩
-- AgentScope Java 会话骨架、最近消息装载、摘要刷新与回退
-- DeepSeek 问答生成、文档级与块级引用返回、无答案回退
-- 单文档重建入口 `POST /api/v1/index/rebuild`
+- 文档上传、分片完成、断点续传
+- MinIO 存储与 Redis bitmap 分片状态管理
+- Kafka 异步解析编排
+- Tika + Tesseract 统一解析入口
+- 结构切块、向量化、Elasticsearch 索引写入
+- Query Rewrite、混合检索、RRF 融合、重排、上下文压缩
+- AgentScope Java 会话编排、DeepSeek 问答、文档级引用返回
+- Phase 6 离线评测 runner、压测 runner、traceId/MDC 观测链路
 
 ## 2. 环境要求
 
 - JDK 17
 - Maven 3.9+
-- Docker Desktop 或兼容 Docker 的运行环境
-- Tesseract OCR
+- Node.js 18+（前端需要）
+- pnpm（前端包管理器）
+- Docker Desktop
+- 本机可用的 Tesseract OCR
+- 可访问的 DeepSeek 与阿里 DashScope 凭据
 
-## 3. 启动本地中间件
+## 3. 本地中间件
 
-复制环境变量模板：
+先复制环境变量模板：
 
 ```powershell
 Copy-Item .env.example .env
@@ -58,13 +54,13 @@ mvn spring-boot:run -Dspring-boot.run.profiles=local
 
 ## 5. 关键接口
 
-系统信息接口：
+系统信息：
 
 ```text
-GET http://localhost:8080/api/v1/system/info
+GET /api/v1/system/info
 ```
 
-上传接口：
+上传链路：
 
 ```text
 POST /api/v1/uploads/init
@@ -72,64 +68,99 @@ POST /api/v1/uploads/{uploadSessionId}/parts/{partNumber}/complete
 POST /api/v1/uploads/{uploadSessionId}/complete
 ```
 
-单文档重建接口：
+单文档重建：
 
 ```text
 POST /api/v1/index/rebuild
 ```
 
-请求体示例：
+统一问答：
+
+```text
+POST /api/v1/query/answer
+```
+
+示例请求：
 
 ```json
 {
+  "queryId": "query-001",
   "tenantId": "tenant-a",
-  "kbId": "kb-a",
-  "documentId": "doc-1",
-  "targetChunkStrategyVersion": "chunk-v1",
-  "targetEmbeddingVersion": "embedding-v1",
-  "targetIndexVersion": "index-v1",
-  "force": true,
-  "reason": "手动重建当前文档索引"
+  "kbId": "kb-policy",
+  "sessionId": "session-001",
+  "question": "制度A的审批人是谁？",
+  "documentIds": ["doc-policy-a"],
+  "fileNames": ["制度A说明.pdf"],
+  "sectionPaths": ["第一章/审批职责"]
 }
 ```
 
-## 6. 关键配置项
+## 6. Phase 6 入口
 
-- `spring.datasource.*`
-- `spring.data.redis.*`
-- `spring.elasticsearch.uris`
-- `spring.kafka.*`
-- `rag.upload.*`
-- `rag.parse.*`
-- `rag.chunk.*`
-- `rag.embedding.*`
-- `rag.index.*`
-- `rag.storage.minio.*`
-- `rag.retrieval.*`
-- `rag.session.*`
-- `rag.answer.*`
+离线评测数据集默认位置：
 
-关键开关：
+```text
+data/eval/phase6-baseline/baseline-v1.json
+```
 
-- `RAG_UPLOAD_ENABLED=true`
-- `RAG_PARSE_ENABLED=true`
-- `RAG_CHUNK_ENABLED=true`
-- `RAG_EMBEDDING_ENABLED=true`
-- `RAG_INDEX_ENABLED=true`
-- `RAG_EMBEDDING_MODEL=text-embedding-v4`
-- `RAG_INDEX_CHUNK_INDEX_NAME=rag-chunk-index`
-- `RAG_INDEX_VERSION=index-v1`
+运行离线评测：
 
-## 7. 当前阶段状态
+```powershell
+.\scripts\phase6\run-eval.ps1
+```
 
-当前已完成：
+运行压测：
 
-- `Phase 1`：工程骨架与规范落地
-- `Phase 2`：上传、解析与异步编排
-- `Phase 3`：切块、向量化、索引写入与单文档重建闭环
-- `Phase 4`：Query Rewrite、混合检索、RRF 融合、重排、上下文压缩与阶段验收
-- `Phase 5`：已完成，会话编排、问答生成、引用返回与回退策略已打通
+```powershell
+.\scripts\phase6\run-load-test.ps1
+```
 
-当前未完成：
+默认输出目录：
 
-- 评测与观测体系
+- 评测结果：`outputs/eval/<runId>/`
+- 压测结果：`outputs/load-test/<runId>/`
+
+## 7. 前端
+
+前端工程位于 `frontend/` 目录，采用 Next.js 15 + React 19 + TypeScript + Ant Design 技术栈。
+
+```powershell
+# 进入前端目录
+cd frontend
+
+# 安装依赖
+pnpm install
+
+# 启动前端开发服务器（默认 http://localhost:3000）
+pnpm dev
+
+# 构建生产版本
+pnpm build
+```
+
+前端开发服务器已配置 API 代理，`/api/*` 请求自动转发到后端 `http://localhost:8088`。需要先启动后端应用，再启动前端。
+
+## 8. 当前阶段状态（后端）
+
+已完成：
+
+- `Phase 1` 工程骨架与规范落地
+- `Phase 2` 上传、解析与异步编排
+- `Phase 3` 切块、向量化、索引写入与单文档重建
+- `Phase 4` 混合检索、重排与上下文压缩
+- `Phase 5` 多轮问答与引用返回
+- `Phase 6` 代码层评测、观测、压测入口与文档收口
+
+当前仍需真实环境验证的部分：
+
+- 使用真实 DeepSeek、Embedding、Elasticsearch 数据执行完整离线评测
+- 在本地或测试环境沉淀真实小流量、中流量压测基线
+
+## 9. 文档入口
+
+优先阅读：
+
+1. `CLAUDE.md`
+2. `docs/spec/00-总览与治理/开发计划.md`
+3. `docs/spec/00-总览与治理/架构总览.md`
+4. 本次变更对应的专题文档
