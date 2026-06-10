@@ -75,6 +75,7 @@ public class DocumentIndexApplicationService {
         return new ChunkIndexDocument(
             embedding.getChunkId(),
             embedding.getDocumentId(),
+            embedding.getFileName(),
             embedding.getTenantId(),
             embedding.getKbId(),
             embedding.getParentChunkId(),

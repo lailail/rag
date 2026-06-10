@@ -27,6 +27,7 @@ class Phase3DataModelContractTest {
             "tenantId",
             "kbId",
             "documentId",
+            "fileName",
             "parentChunkId",
             "chunkType",
             "chunkOrder",

@@ -83,6 +83,7 @@ public class MybatisChunkRepository implements ChunkRepository {
             document.getTenantId(),
             document.getKbId(),
             documentId,
+            document.getFileName(),
             chunkTaskId,
             document.getFileName(),
             parseResult.getContentText()
@@ -112,6 +113,7 @@ public class MybatisChunkRepository implements ChunkRepository {
             entity.setTenantId(chunk.getTenantId());
             entity.setKbId(chunk.getKbId());
             entity.setDocumentId(chunk.getDocumentId());
+            entity.setFileName(chunk.getFileName());
             entity.setParentChunkId(chunk.getParentChunkId());
             entity.setChunkType(chunk.getChunkType().name());
             entity.setChunkOrder(chunk.getChunkOrder());
@@ -147,12 +149,13 @@ public class MybatisChunkRepository implements ChunkRepository {
         embedTask.setUpdatedAt(nowTime);
         indexTaskMapper.insert(embedTask);
 
-        log.info("切块结果已落库并创建 embedding 任务 tenantId={} documentId={} chunkTaskId={} embedTaskId={} chunkCount={}",
+        log.info("切块结果已落库并创建 embedding 任务 tenantId={} documentId={} chunkTaskId={} embedTaskId={} chunkCount={} fileName={}",
             command.getTenantId(),
             command.getDocumentId(),
             command.getChunkTaskId(),
             embedTaskId,
-            chunks.size()
+            chunks.size(),
+            chunks.isEmpty() ? null : chunks.get(0).getFileName()
         );
         return embedTaskId;
     }

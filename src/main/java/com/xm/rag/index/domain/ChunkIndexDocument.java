@@ -24,6 +24,11 @@ public class ChunkIndexDocument {
     private String documentId;
 
     /**
+     * 原始文件名，用于文件名级召回过滤。
+     */
+    private String fileName;
+
+    /**
      * 租户标识。
      */
     private String tenantId;

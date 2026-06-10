@@ -31,6 +31,10 @@ public class ChunkMetaEntity {
      */
     private String documentId;
     /**
+     * 原始文件名，用于文件名级检索过滤。
+     */
+    private String fileName;
+    /**
      * 父块标识，父块自身可为空。
      */
     private String parentChunkId;

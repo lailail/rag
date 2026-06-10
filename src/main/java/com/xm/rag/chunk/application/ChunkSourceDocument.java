@@ -26,6 +26,11 @@ public class ChunkSourceDocument {
     private String documentId;
 
     /**
+     * 原始文件名，用于索引过滤与引用展示。
+     */
+    private String fileName;
+
+    /**
      * 切块任务标识。
      */
     private String chunkTaskId;

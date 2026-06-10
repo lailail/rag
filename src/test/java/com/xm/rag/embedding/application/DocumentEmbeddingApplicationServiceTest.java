@@ -43,8 +43,8 @@ class DocumentEmbeddingApplicationServiceTest {
         properties.setEmbeddingVersion("embedding-v1");
 
         List<ChunkDocument> childChunks = List.of(
-            new ChunkDocument("chunk-1", "tenant-a", "kb-a", "doc-1", "parent-1", ChunkType.CHILD, 1, "第一章", null, null, "第一段内容", 5, 5, "chunk-v1"),
-            new ChunkDocument("chunk-2", "tenant-a", "kb-a", "doc-1", "parent-1", ChunkType.CHILD, 2, "第一章", null, null, "第二段内容", 5, 5, "chunk-v1")
+            new ChunkDocument("chunk-1", "tenant-a", "kb-a", "doc-1", "制度A.pdf", "parent-1", ChunkType.CHILD, 1, "第一章", null, null, "第一段内容", 5, 5, "chunk-v1"),
+            new ChunkDocument("chunk-2", "tenant-a", "kb-a", "doc-1", "制度A.pdf", "parent-1", ChunkType.CHILD, 2, "第一章", null, null, "第二段内容", 5, 5, "chunk-v1")
         );
         when(repository.findChildChunksForEmbedding("doc-1", "embed-task-1")).thenReturn(childChunks);
         when(embeddingProvider.embedDocuments(any(EmbeddingRequest.class)))
@@ -84,5 +84,6 @@ class DocumentEmbeddingApplicationServiceTest {
         assertThat(publishedEvent.getEmbedTaskId()).isEqualTo("embed-task-1");
         assertThat(publishedEvent.getIndexTaskId()).isEqualTo("index-task-1");
         assertThat(publishedEvent.getEmbeddings()).hasSize(2);
+        assertThat(publishedEvent.getEmbeddings()).allMatch(embedding -> "制度A.pdf".equals(embedding.getFileName()));
     }
 }

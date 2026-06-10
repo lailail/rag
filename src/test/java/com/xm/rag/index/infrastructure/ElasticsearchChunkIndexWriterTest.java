@@ -52,6 +52,7 @@ class ElasticsearchChunkIndexWriterTest {
             List.of(new ChunkIndexDocument(
                 "chunk-1",
                 "doc-1",
+                "制度A.pdf",
                 "tenant-a",
                 "kb-a",
                 "parent-1",
@@ -98,6 +99,7 @@ class ElasticsearchChunkIndexWriterTest {
             List.of(new ChunkIndexDocument(
                 "chunk-1",
                 "doc-1",
+                "制度A.pdf",
                 "",
                 "kb-a",
                 "parent-1",

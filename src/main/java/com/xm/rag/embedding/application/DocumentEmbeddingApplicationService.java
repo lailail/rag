@@ -114,6 +114,7 @@ public class DocumentEmbeddingApplicationService {
                         chunk.getTenantId(),
                         chunk.getKbId(),
                         chunk.getDocumentId(),
+                        chunk.getFileName(),
                         chunk.getParentChunkId(),
                         chunk.getChunkType(),
                         chunk.getChunkOrder(),

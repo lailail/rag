@@ -25,3 +25,19 @@ rag:
     enabled: false
   index:
     enabled: false
+  retrieval:
+    enabled: false
+    rewrite-enabled: false
+    lexical-enabled: false
+    vector-enabled: false
+    rerank-enabled: false
+    compression-enabled: false
+    lexical-top-k: 30
+    vector-top-k: 30
+    rrf-k: 60
+    rerank-candidate-top-k: 24
+    rerank-result-top-k: 10
+    max-chunks-per-document: 4
+    compressed-document-limit: 4
+    context-token-budget: 2500
+    adjacent-chunk-window: 1

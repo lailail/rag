@@ -31,6 +31,11 @@ public class ChunkDocument {
     private String documentId;
 
     /**
+     * 原始文件名，用于后续索引过滤。
+     */
+    private String fileName;
+
+    /**
      * 父块标识。
      */
     private String parentChunkId;

@@ -78,6 +78,22 @@ rag:
     consumer-group: ${RAG_INDEX_CONSUMER_GROUP:rag-index-worker}
     chunk-index-name: ${RAG_INDEX_CHUNK_INDEX_NAME:rag-chunk-index}
     index-version: ${RAG_INDEX_VERSION:index-v1}
+  retrieval:
+    enabled: ${RAG_RETRIEVAL_ENABLED:true}
+    rewrite-enabled: ${RAG_RETRIEVAL_REWRITE_ENABLED:true}
+    lexical-enabled: ${RAG_RETRIEVAL_LEXICAL_ENABLED:true}
+    vector-enabled: ${RAG_RETRIEVAL_VECTOR_ENABLED:true}
+    rerank-enabled: ${RAG_RETRIEVAL_RERANK_ENABLED:true}
+    compression-enabled: ${RAG_RETRIEVAL_COMPRESSION_ENABLED:true}
+    lexical-top-k: ${RAG_RETRIEVAL_LEXICAL_TOP_K:30}
+    vector-top-k: ${RAG_RETRIEVAL_VECTOR_TOP_K:30}
+    rrf-k: ${RAG_RETRIEVAL_RRF_K:60}
+    rerank-candidate-top-k: ${RAG_RETRIEVAL_RERANK_CANDIDATE_TOP_K:24}
+    rerank-result-top-k: ${RAG_RETRIEVAL_RERANK_RESULT_TOP_K:10}
+    max-chunks-per-document: ${RAG_RETRIEVAL_MAX_CHUNKS_PER_DOCUMENT:4}
+    compressed-document-limit: ${RAG_RETRIEVAL_COMPRESSED_DOCUMENT_LIMIT:4}
+    context-token-budget: ${RAG_RETRIEVAL_CONTEXT_TOKEN_BUDGET:2500}
+    adjacent-chunk-window: ${RAG_RETRIEVAL_ADJACENT_CHUNK_WINDOW:1}
   storage:
     minio:
       endpoint: http://${MINIO_HOST:localhost}:${MINIO_API_HOST_PORT:19000}

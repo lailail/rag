@@ -46,6 +46,7 @@ class DocumentIndexApplicationServiceTest {
                     "tenant-a",
                     "kb-a",
                     "doc-1",
+                    "制度A.pdf",
                     "parent-1",
                     com.xm.rag.chunk.domain.ChunkType.CHILD,
                     1,
@@ -68,6 +69,7 @@ class DocumentIndexApplicationServiceTest {
         assertThat(documents).hasSize(1);
         ChunkIndexDocument document = documents.get(0);
         assertThat(document.getChunkId()).isEqualTo("chunk-1");
+        assertThat(document.getFileName()).isEqualTo("制度A.pdf");
         assertThat(document.getTenantId()).isEqualTo("tenant-a");
         assertThat(document.getKbId()).isEqualTo("kb-a");
         assertThat(document.getEmbeddingVersion()).isEqualTo("embedding-v1");
