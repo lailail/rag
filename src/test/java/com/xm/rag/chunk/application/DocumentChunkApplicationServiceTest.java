@@ -43,6 +43,7 @@ class DocumentChunkApplicationServiceTest {
             "tenant-a",
             "kb-a",
             "doc-1",
+            "示例文档.pdf",
             "task-1",
             "示例文档",
             "第一节\n\n这是一段用于切块的内容。"
@@ -55,6 +56,7 @@ class DocumentChunkApplicationServiceTest {
                 "tenant-a",
                 "kb-a",
                 "doc-1",
+                "示例文档.pdf",
                 null,
                 ChunkType.PARENT,
                 1,
@@ -71,6 +73,7 @@ class DocumentChunkApplicationServiceTest {
                 "tenant-a",
                 "kb-a",
                 "doc-1",
+                "示例文档.pdf",
                 "parent-1",
                 ChunkType.CHILD,
                 2,

@@ -169,6 +169,7 @@ public class MybatisEmbeddingRepository implements EmbeddingRepository {
             entity.getTenantId(),
             entity.getKbId(),
             entity.getDocumentId(),
+            entity.getFileName(),
             entity.getParentChunkId(),
             ChunkType.valueOf(entity.getChunkType()),
             entity.getChunkOrder(),

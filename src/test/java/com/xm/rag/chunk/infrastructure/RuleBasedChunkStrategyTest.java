@@ -38,7 +38,7 @@ class RuleBasedChunkStrategyTest {
         RuleBasedChunkStrategy strategy = new RuleBasedChunkStrategy();
 
         List<ChunkDocument> chunks = strategy.chunk(
-            new ChunkSourceDocument("tenant-a", "kb-a", "doc-1", "task-1", "示例文档", content),
+            new ChunkSourceDocument("tenant-a", "kb-a", "doc-1", "示例文档.pdf", "task-1", "示例文档", content),
             properties
         );
 
@@ -46,5 +46,6 @@ class RuleBasedChunkStrategyTest {
         assertThat(chunks).anyMatch(chunk -> chunk.getChunkType() == ChunkType.PARENT && "第一章 总则".equals(chunk.getSectionPath()));
         assertThat(chunks).anyMatch(chunk -> chunk.getChunkType() == ChunkType.PARENT && "第二章 细则".equals(chunk.getSectionPath()));
         assertThat(chunks).anyMatch(chunk -> chunk.getChunkType() == ChunkType.CHILD && chunk.getParentChunkId() != null);
+        assertThat(chunks).allMatch(chunk -> "示例文档.pdf".equals(chunk.getFileName()));
     }
 }

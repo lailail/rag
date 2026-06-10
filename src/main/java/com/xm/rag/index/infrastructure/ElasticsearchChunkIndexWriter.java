@@ -140,6 +140,9 @@ public class ElasticsearchChunkIndexWriter implements ChunkIndexWriter {
             if (isBlank(document.getChunkId())) {
                 throw new IllegalStateException("索引文档缺少 chunkId");
             }
+            if (isBlank(document.getFileName())) {
+                throw new IllegalStateException("索引文档缺少 fileName");
+            }
             if (!command.getDocumentId().equals(document.getDocumentId())) {
                 throw new IllegalStateException("索引文档与任务 documentId 不一致");
             }
@@ -156,6 +159,7 @@ public class ElasticsearchChunkIndexWriter implements ChunkIndexWriter {
         Map<String, Object> source = new LinkedHashMap<>();
         source.put("chunkId", document.getChunkId());
         source.put("documentId", document.getDocumentId());
+        source.put("fileName", document.getFileName());
         source.put("tenantId", document.getTenantId());
         source.put("kbId", document.getKbId());
         source.put("parentChunkId", document.getParentChunkId());

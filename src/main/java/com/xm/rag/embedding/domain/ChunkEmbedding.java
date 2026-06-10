@@ -33,6 +33,11 @@ public class ChunkEmbedding {
     private String documentId;
 
     /**
+     * 原始文件名，用于召回阶段的文件名过滤。
+     */
+    private String fileName;
+
+    /**
      * 父块标识。
      */
     private String parentChunkId;

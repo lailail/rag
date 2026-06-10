@@ -150,6 +150,7 @@ CREATE TABLE IF NOT EXISTS chunk_meta (
     tenant_id VARCHAR(64) NOT NULL,
     kb_id VARCHAR(64) NOT NULL,
     document_id VARCHAR(64) NOT NULL,
+    file_name VARCHAR(512) NOT NULL,
     parent_chunk_id VARCHAR(64) NULL,
     chunk_type VARCHAR(32) NOT NULL,
     chunk_order INT NOT NULL,
@@ -165,6 +166,21 @@ CREATE TABLE IF NOT EXISTS chunk_meta (
     KEY idx_chunk_meta_document_order (document_id, chunk_order),
     KEY idx_chunk_meta_tenant_kb_document (tenant_id, kb_id, document_id)
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+
+SET @ddl = (
+    SELECT IF(
+        COUNT(*) = 0,
+        'ALTER TABLE chunk_meta ADD COLUMN file_name VARCHAR(512) NOT NULL DEFAULT ''unknown'' AFTER document_id',
+        'SELECT 1'
+    )
+    FROM information_schema.columns
+    WHERE table_schema = DATABASE()
+      AND table_name = 'chunk_meta'
+      AND column_name = 'file_name'
+);
+PREPARE stmt FROM @ddl;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
 
 CREATE TABLE IF NOT EXISTS chunk_vector_index (
     id VARCHAR(64) NOT NULL PRIMARY KEY,
