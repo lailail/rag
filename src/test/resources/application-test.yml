@@ -15,6 +15,8 @@ management:
       enabled: true
 
 rag:
+  query:
+    enabled: false
   upload:
     enabled: false
   parse:
@@ -64,3 +66,16 @@ rag:
     answer-prompt-version: answer-v1
     citation-prompt-version: citation-v1
     no-answer-text: 当前提供的资料中未找到足够依据，请补充更多资料后再试。
+  eval:
+    enabled: false
+    dataset-path: data/eval/phase6-baseline/baseline-v1.json
+    output-dir: outputs/eval
+    dataset-version: phase6-baseline-v1
+  load-test:
+    enabled: false
+    endpoint-url: http://localhost:8088/api/v1/query/answer
+    dataset-path: data/eval/phase6-baseline/baseline-v1.json
+    output-dir: outputs/load-test
+    concurrency-levels: 5,20
+    requests-per-level: 10
+    request-timeout-seconds: 60

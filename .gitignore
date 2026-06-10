@@ -36,6 +36,7 @@ private/
 
 # Local runtime / infra data
 data/
+outputs/
 storage/
 tmp/
 cache/

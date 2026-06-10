@@ -1,11 +1,27 @@
+server:
+  port: ${SERVER_PORT:8088}
+
 spring:
   application:
     name: rag
   sql:
     init:
-      mode: ${SPRING_SQL_INIT_MODE:never}
+      mode: ${SPRING_SQL_INIT_MODE:always}
       schema-locations: classpath:db/schema/mysql/V1__phase2_schema.sql
+  datasource:
+    url: jdbc:mysql://localhost:${MYSQL_HOST_PORT:13306}/${MYSQL_DATABASE:rag}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: ${MYSQL_USER:rag}
+    password: ${MYSQL_PASSWORD:change_me_app}
+    hikari:
+      initialization-fail-timeout: 0
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_HOST_PORT:6381}
+  elasticsearch:
+    uris: http://${ES_HOST:localhost}:${ES_HTTP_HOST_PORT:19200}
   kafka:
+    bootstrap-servers: ${KAFKA_HOST:localhost}:${KAFKA_HOST_PORT:19092}
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
@@ -20,10 +36,14 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,metrics,prometheus
   endpoint:
     health:
       show-details: when_authorized
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level traceId=%X{traceId:-} %logger{36} - %msg%n"
 
 rag:
   upload:
@@ -64,7 +84,7 @@ rag:
     provider: ${RAG_EMBEDDING_PROVIDER:dashscope}
     model: ${RAG_EMBEDDING_MODEL:text-embedding-v4}
     base-url: ${RAG_EMBEDDING_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode/v1}
-    api-key: ${RAG_EMBEDDING_API_KEY:}
+    api-key: ${RAG_EMBEDDING_API_KEY:sk-f47c9fb126a743c1980a11b4b1ac60ad}
     dimensions: ${RAG_EMBEDDING_DIMENSIONS:1024}
     batch-size: ${RAG_EMBEDDING_BATCH_SIZE:10}
     timeout-seconds: ${RAG_EMBEDDING_TIMEOUT_SECONDS:30}
@@ -110,7 +130,7 @@ rag:
     provider: ${RAG_ANSWER_PROVIDER:deepseek}
     model: ${RAG_ANSWER_MODEL:deepseek-chat}
     base-url: ${RAG_ANSWER_BASE_URL:https://api.deepseek.com}
-    api-key: ${RAG_ANSWER_API_KEY:}
+    api-key: ${RAG_ANSWER_API_KEY:sk-a89342a3f6f14667938339ca028cdcaf}
     temperature: ${RAG_ANSWER_TEMPERATURE:0.2}
     max-tokens: ${RAG_ANSWER_MAX_TOKENS:2048}
     timeout-seconds: ${RAG_ANSWER_TIMEOUT_SECONDS:60}
@@ -119,6 +139,21 @@ rag:
     answer-prompt-version: ${RAG_ANSWER_PROMPT_VERSION:answer-v1}
     citation-prompt-version: ${RAG_ANSWER_CITATION_PROMPT_VERSION:citation-v1}
     no-answer-text: ${RAG_ANSWER_NO_ANSWER_TEXT:当前提供的资料中未找到足够依据，请补充更多资料后再试。}
+  query:
+    enabled: ${RAG_QUERY_ENABLED:true}
+  eval:
+    enabled: ${RAG_EVAL_ENABLED:false}
+    dataset-path: ${RAG_EVAL_DATASET_PATH:data/eval/phase6-baseline/baseline-v1.json}
+    output-dir: ${RAG_EVAL_OUTPUT_DIR:outputs/eval}
+    dataset-version: ${RAG_EVAL_DATASET_VERSION:phase6-baseline-v1}
+  load-test:
+    enabled: ${RAG_LOAD_TEST_ENABLED:false}
+    endpoint-url: ${RAG_LOAD_TEST_ENDPOINT_URL:http://localhost:8088/api/v1/query/answer}
+    dataset-path: ${RAG_LOAD_TEST_DATASET_PATH:data/eval/phase6-baseline/baseline-v1.json}
+    output-dir: ${RAG_LOAD_TEST_OUTPUT_DIR:outputs/load-test}
+    concurrency-levels: ${RAG_LOAD_TEST_CONCURRENCY_LEVELS:5,20}
+    requests-per-level: ${RAG_LOAD_TEST_REQUESTS_PER_LEVEL:10}
+    request-timeout-seconds: ${RAG_LOAD_TEST_REQUEST_TIMEOUT_SECONDS:60}
   storage:
     minio:
       endpoint: ${RAG_MINIO_ENDPOINT:http://localhost:19000}

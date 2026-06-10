@@ -4,14 +4,14 @@ import com.xm.rag.session.application.SessionSummaryCommand;
 import com.xm.rag.session.port.SessionSummaryProvider;
 import java.util.ArrayList;
 import java.util.List;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 /**
  * 基于规则的会话摘要默认实现。
  */
 @Component
-@ConditionalOnMissingBean(SessionSummaryProvider.class)
+@ConditionalOnProperty(prefix = "rag.session", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class RuleBasedSessionSummaryProvider implements SessionSummaryProvider {
 
     /**

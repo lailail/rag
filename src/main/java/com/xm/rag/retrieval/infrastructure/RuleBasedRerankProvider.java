@@ -5,14 +5,14 @@ import com.xm.rag.retrieval.domain.RetrievalCandidate;
 import com.xm.rag.retrieval.port.RerankProvider;
 import java.util.Comparator;
 import java.util.List;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 /**
  * 基于规则打分的默认 rerank Provider。
  */
 @Component
-@ConditionalOnMissingBean(RerankProvider.class)
+@ConditionalOnProperty(prefix = "rag.retrieval", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class RuleBasedRerankProvider implements RerankProvider {
 
     @Override

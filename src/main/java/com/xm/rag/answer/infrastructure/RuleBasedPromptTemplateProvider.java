@@ -4,14 +4,14 @@ import com.xm.rag.answer.application.AnswerPromptCommand;
 import com.xm.rag.answer.port.PromptTemplateProvider;
 import com.xm.rag.retrieval.application.CompressedDocumentContext;
 import java.util.List;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 /**
  * 基于规则的默认 Prompt 模板提供方。
  */
 @Component
-@ConditionalOnMissingBean(PromptTemplateProvider.class)
+@ConditionalOnProperty(prefix = "rag.answer", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class RuleBasedPromptTemplateProvider implements PromptTemplateProvider {
 
     /**

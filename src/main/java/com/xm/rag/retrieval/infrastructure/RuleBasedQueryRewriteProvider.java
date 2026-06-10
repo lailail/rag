@@ -11,14 +11,14 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 /**
  * 基于规则的 Query Rewrite 默认实现。
  */
 @Component
-@ConditionalOnMissingBean(QueryRewriteProvider.class)
+@ConditionalOnProperty(prefix = "rag.retrieval", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class RuleBasedQueryRewriteProvider implements QueryRewriteProvider {
 
     /**
