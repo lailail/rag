@@ -2,7 +2,7 @@
 
 ## 1. 项目说明
 
-这是一个面向企业知识库场景的 RAG 项目骨架，当前已经完成上传、解析、切块、向量化、Elasticsearch 索引写入、混合检索、重排、上下文压缩，以及单文档重建入口的最小闭环，并为后续问答与引用能力预留了稳定接口。
+这是一个面向企业知识库场景的 RAG 项目骨架，当前已经完成上传、解析、切块、向量化、Elasticsearch 索引写入、混合检索、重排、上下文压缩、多轮会话问答、引用返回，以及单文档重建入口的最小闭环。
 
 当前已落地能力：
 
@@ -16,6 +16,8 @@
 - 阿里 `text-embedding-v4` 向量化接入
 - `rag.document.embedded -> Elasticsearch` 索引写入
 - Query Rewrite、混合检索、RRF 融合、候选整形、上下文压缩
+- AgentScope Java 会话骨架、最近消息装载、摘要刷新与回退
+- DeepSeek 问答生成、文档级与块级引用返回、无答案回退
 - 单文档重建入口 `POST /api/v1/index/rebuild`
 
 ## 2. 环境要求
@@ -103,6 +105,9 @@ POST /api/v1/index/rebuild
 - `rag.embedding.*`
 - `rag.index.*`
 - `rag.storage.minio.*`
+- `rag.retrieval.*`
+- `rag.session.*`
+- `rag.answer.*`
 
 关键开关：
 
@@ -123,8 +128,8 @@ POST /api/v1/index/rebuild
 - `Phase 2`：上传、解析与异步编排
 - `Phase 3`：切块、向量化、索引写入与单文档重建闭环
 - `Phase 4`：Query Rewrite、混合检索、RRF 融合、重排、上下文压缩与阶段验收
+- `Phase 5`：已完成，会话编排、问答生成、引用返回与回退策略已打通
 
 当前未完成：
 
-- DeepSeek 问答与引用返回
 - 评测与观测体系
