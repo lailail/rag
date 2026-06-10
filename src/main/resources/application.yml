@@ -96,6 +96,29 @@ rag:
     compressed-document-limit: ${RAG_RETRIEVAL_COMPRESSED_DOCUMENT_LIMIT:4}
     context-token-budget: ${RAG_RETRIEVAL_CONTEXT_TOKEN_BUDGET:2500}
     adjacent-chunk-window: ${RAG_RETRIEVAL_ADJACENT_CHUNK_WINDOW:1}
+  session:
+    enabled: ${RAG_SESSION_ENABLED:true}
+    provider: ${RAG_SESSION_PROVIDER:agentscope-java}
+    recent-message-limit: ${RAG_SESSION_RECENT_MESSAGE_LIMIT:5}
+    summary-trigger-message-count: ${RAG_SESSION_SUMMARY_TRIGGER_MESSAGE_COUNT:6}
+    summary-max-tokens: ${RAG_SESSION_SUMMARY_MAX_TOKENS:400}
+    long-term-preference-enabled: ${RAG_SESSION_LONG_TERM_PREFERENCE_ENABLED:true}
+    session-summary-prompt-version: ${RAG_SESSION_SUMMARY_PROMPT_VERSION:session-summary-v1}
+    memory-extraction-prompt-version: ${RAG_SESSION_MEMORY_EXTRACTION_PROMPT_VERSION:memory-extraction-v1}
+  answer:
+    enabled: ${RAG_ANSWER_ENABLED:true}
+    provider: ${RAG_ANSWER_PROVIDER:deepseek}
+    model: ${RAG_ANSWER_MODEL:deepseek-chat}
+    base-url: ${RAG_ANSWER_BASE_URL:https://api.deepseek.com}
+    api-key: ${RAG_ANSWER_API_KEY:}
+    temperature: ${RAG_ANSWER_TEMPERATURE:0.2}
+    max-tokens: ${RAG_ANSWER_MAX_TOKENS:2048}
+    timeout-seconds: ${RAG_ANSWER_TIMEOUT_SECONDS:60}
+    max-retry-count: ${RAG_ANSWER_MAX_RETRY_COUNT:2}
+    retry-backoff-millis: ${RAG_ANSWER_RETRY_BACKOFF_MILLIS:500}
+    answer-prompt-version: ${RAG_ANSWER_PROMPT_VERSION:answer-v1}
+    citation-prompt-version: ${RAG_ANSWER_CITATION_PROMPT_VERSION:citation-v1}
+    no-answer-text: ${RAG_ANSWER_NO_ANSWER_TEXT:当前提供的资料中未找到足够依据，请补充更多资料后再试。}
   storage:
     minio:
       endpoint: ${RAG_MINIO_ENDPOINT:http://localhost:19000}

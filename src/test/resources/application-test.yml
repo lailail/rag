@@ -41,3 +41,26 @@ rag:
     compressed-document-limit: 4
     context-token-budget: 2500
     adjacent-chunk-window: 1
+  session:
+    enabled: false
+    provider: agentscope-java
+    recent-message-limit: 5
+    summary-trigger-message-count: 6
+    summary-max-tokens: 400
+    long-term-preference-enabled: true
+    session-summary-prompt-version: session-summary-v1
+    memory-extraction-prompt-version: memory-extraction-v1
+  answer:
+    enabled: false
+    provider: deepseek
+    model: deepseek-chat
+    base-url: https://api.deepseek.com
+    api-key: ""
+    temperature: 0.2
+    max-tokens: 2048
+    timeout-seconds: 60
+    max-retry-count: 2
+    retry-backoff-millis: 500
+    answer-prompt-version: answer-v1
+    citation-prompt-version: citation-v1
+    no-answer-text: 当前提供的资料中未找到足够依据，请补充更多资料后再试。

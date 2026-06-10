@@ -54,6 +54,7 @@ public class RuleBasedRerankProvider implements RerankProvider {
             candidate.getChunkType(),
             candidate.getChunkOrder(),
             candidate.getSectionPath(),
+            candidate.getFileName(),
             candidate.getContentText(),
             candidate.getContentLength(),
             candidate.getTokenCount(),

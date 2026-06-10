@@ -183,6 +183,7 @@ public class ElasticsearchChunkRecallRepository implements ChunkRecallRepository
             asString(content.get("chunkType")),
             asInteger(content.get("chunkOrder")),
             asString(content.get("sectionPath")),
+            asString(content.get("fileName")),
             contentText,
             asInteger(content.get("contentLength")),
             contentText == null ? 0 : contentText.length(),

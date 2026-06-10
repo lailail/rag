@@ -95,6 +95,7 @@ public class RrfFusionService {
             candidate.getChunkType(),
             candidate.getChunkOrder(),
             candidate.getSectionPath(),
+            candidate.getFileName(),
             candidate.getContentText(),
             candidate.getContentLength(),
             candidate.getTokenCount(),
